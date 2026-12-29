@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Chess lessons</title>
+<meta name="description" content="Ten-minute chess lessons for a parent to teach a young child, with an offline progress log.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#41194f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Baloo 2";src:url(fonts/baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1f0e27);--field:light-dark(#ffd23f,#41194f);--ink:light-dark(#2a1433,#fbf1df);--soft:light-dark(#fff3c9,#2f1839);--mute:light-dark(#6a5573,#cbb8d3);--line:light-dark(#e6d9ec,#51335d);--acc:light-dark(#c4104d,#ff85aa);--on:light-dark(#ffffff,#2a1433)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Figtree,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,6vw,46px);font-weight:800}h3{font-size:20px;font-weight:700}p{margin:0;max-width:66ch}
+.band{padding:24px max(5vw,16px)}body{padding-bottom:env(safe-area-inset-bottom,0px)}.in{max-width:1080px;margin:auto}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.mute{color:var(--mute);font-size:15px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--field);padding:calc(12px + env(safe-area-inset-top,0px)) max(5vw,16px) 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:800}
+nav{display:flex;gap:4px;margin-top:8px}
+nav a{padding:10px 16px;min-height:44px;font-weight:700;color:var(--ink);text-decoration:none;border-radius:12px 12px 0 0}
+nav a[aria-current=page]{background:var(--soft)}
+.won{display:flex;gap:2px}.won svg{width:28px;height:28px}.won .no{opacity:.28}
+#warn{background:var(--acc);color:var(--on);padding:10px max(5vw,16px);font-weight:600}
+</style>
+<header><div class="in"><div class="top"><h1 id="title">Chess lessons</h1><div class="won" id="won" role="img" aria-label="Pieces won"></div></div>
+<nav aria-label="Views"><a href="#today">Today</a><a href="#plan">Plan</a><a href="#log">Log</a></nav></div></header>
+<div id="warn" role="status" hidden></div>
+
+<style>
+.hero{background:var(--soft)}
+.two{display:grid;gap:24px}
+@media(min-width:680px){.two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.goal{font-size:18px;margin-top:8px}.meta{font-weight:600;margin-bottom:4px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #2a1433;border-radius:10px;overflow:hidden;width:100%;max-width:480px;aspect-ratio:1;touch-action:manipulation}
+.board button{position:relative;border:0;padding:0;aspect-ratio:1;background:#fff8e0;color:#2a1433;border-radius:0}
+.board button.d{background:#f2a033}
+.board button:focus-visible{outline-offset:-3px;outline-color:#c4104d}
+.board svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
+.board .c{position:absolute;font-size:13px;line-height:1;font-weight:700;opacity:.75;left:3px;top:3px;pointer-events:none}.board .c.r{left:auto;right:3px;top:auto;bottom:3px}
+.board .sel{box-shadow:inset 0 0 0 5px #2a1433}
+.board .ans::after{content:attr(data-n);position:absolute;inset:7%;border:4px solid #c4104d;border-radius:50%;pointer-events:none;font:800 15px/1 "Baloo 2",sans-serif;color:#c4104d;display:grid;place-items:start end}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ask{font-size:19px;font-weight:700;line-height:1.35}
+.why{margin-top:10px;font-weight:600;color:var(--acc)}
+.steps{display:grid;gap:22px}.steps p{margin-top:4px}
+.say{background:var(--field);border-radius:16px;padding:14px 18px;font-size:18px}
+.fit{display:grid;gap:14px}@media(min-width:480px){.fit{grid-template-columns:1fr 1fr}}
+details.warm{background:var(--bg);border-radius:16px;padding:4px 18px;margin-bottom:22px}
+summary{min-height:52px;display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"Open";margin-left:auto;color:var(--acc)}details[open]>summary::after{content:"Close"}
+.wb{padding-bottom:18px;max-width:420px}
+.done{background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;margin-bottom:22px;font-weight:600}
+.start{display:grid;gap:0;margin-top:14px}
+.start div{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.start svg{width:40px;height:40px}
+</style>
+<main id="main"><div class="band hero"><div class="in"><h2>Getting today's lesson</h2></div></div></main>
+
+<style>
+.form{display:grid;gap:14px;max-width:640px;margin-top:12px}
+.form label{font-weight:700;display:grid;gap:4px}
+.form textarea,.form input,.form select{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.form ::placeholder{font-weight:400;color:var(--mute);opacity:1}.form textarea,.form input,.form select{font-weight:400}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{min-height:56px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;line-height:1.2;padding:6px}
+.pick [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage{padding:22px 0;border-top:2px solid var(--line)}
+.stage>div{display:flex;gap:12px;align-items:center}.stage>div svg{width:44px;height:44px;flex:none}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:52px;padding:10px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.row b{display:block}.tag{font-size:14px;font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:99px;background:var(--soft)}
+.tag.got{background:var(--field)}.tag.next{background:var(--acc);color:var(--on)}
+.rules{display:grid;gap:14px 28px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.item{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.item p{overflow-wrap:anywhere}.item button{border:0;background:none;min-height:44px;color:var(--acc);font-weight:700;padding:0 4px}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);font-weight:600;z-index:5}
+#toast button{border:0;background:none;color:inherit;text-decoration:underline;min-height:44px;font-weight:700;padding:0 8px}
+</style>
+<div id="toast" role="status" hidden></div>
+
+<script src="lessons.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), main=$("#main");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>iso(new Date());
+const day=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>s===today()?"Today":day(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+
+// ---- pieces, drawn on a 45 x 45 grid
+const base='<path d="M10 36h25v5H10z"/>';
+const ART={
+ P:'<path d="M17 22h11l-2 3c1 6 4 7 5 11H14c1-4 4-5 5-11z"/><circle cx="22.500" cy="15" r="7"/>',
+ R:'<path d="M10 8h6v4h4V8h5v4h4V8h6v9l-5 4v11l3 4H12l3-4V21l-5-4z"/>',
+ B:'<path d="M15 30h15l3 6H12z"/><path d="M22.500 10c8 6 10 13 5 20h-10c-5-7-3-14 5-20z"/><circle cx="22.500" cy="7.500" r="3"/><path d="M22.500 16v8M18.500 20h8" fill="none"/>',
+ Q:'<path d="M8 15l6 15h17l6-15-8 7-1-13-5.500 11L17 9l-1 13z"/><path d="M14 30h17l3 6H11z"/><circle cx="8" cy="13" r="2.500"/><circle cx="17" cy="7.500" r="2.500"/><circle cx="28" cy="7.500" r="2.500"/><circle cx="37" cy="13" r="2.500"/>',
+ K:'<path d="M22.500 3v10M18 7.500h9" fill="none" stroke-width="3"/><path d="M22.500 18c2-7 14-6 14 2 0 5-4 7-5 11h-18c-1-4-5-6-5-11 0-8 12-9 14-2z"/><path d="M13 31h19l2 5H11z"/>',
+ N:'<path d="M13 36c0-9 8-11 8-17-3 1-5 5-8 5-3 0-5-3-3-6l6-8 1-6 5 4c10 0 14 10 13 28z"/><circle cx="19" cy="14" r="1.300"/>'};
+const svg=p=>{const w=p===p.toUpperCase();return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?"#ffffff":"#2a1433"}" stroke="${w?"#2a1433":"#fff8e0"}" stroke-width="${w?2:1.4}" stroke-linejoin="round" stroke-linecap="round">${ART[p.toUpperCase()]}${base}</svg>`};
+const NAME={P:"pawn",R:"rook",N:"knight",B:"bishop",Q:"queen",K:"king"};
+
+// ---- state
+let events=[],ready=false,view="today";
+let draft={r:"",note:"",date:"",place:"home",lesson:"",edit:""};
+const boards={}; // key -> {sq, sel, mode, show}
+const parse=f=>{const o={};f.split("/").forEach((row,i)=>{let x=0;for(const c of row){if(/\d/.test(c))x+=+c;else o["abcdefgh"[x++]+(8-i)]=c}});return o};
+const getB=(k,l)=>boards[k]??={sq:parse(l.f),sel:"",mode:"q",show:false};
+
+const GAP=[3,7,21,45];
+function derive(){
+  const s=LESSONS.map(()=>({st:"",box:0,due:"",last:""}));
+  [...events].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts).forEach(e=>{
+    if(e.kind==="start"){for(let i=0;i<e.lesson;i++)if(!s[i].st)Object.assign(s[i],{st:"got",box:1,due:plus(e.date,1+i),known:true})}
+    const x=s[e.lesson];if(!x)return;
+    if(e.kind==="lesson"){x.last=e.date;
+      if(e.result==="got"){x.st="got";x.due=plus(e.date,GAP[Math.min(x.box,3)]);x.box++}
+      else{x.st=e.result;x.box=0;x.due=""}}
+    if(e.kind==="warm"&&x.st==="got"){x.last=e.date;
+      if(e.result==="yes"){x.due=plus(e.date,GAP[Math.min(x.box,3)]);x.box++}else{x.box=0;x.due=plus(e.date,2)}}
+  });return s}
+const nextOf=s=>s.findIndex(x=>x.st!=="got");
+const warmOf=s=>{let b=-1;s.forEach((x,i)=>{if(x.st==="got"&&x.due<=today()&&(b<0||x.due<s[b].due))b=i});return b};
+
+// ---- drawing
+function boardHTML(k,l){
+  const b=getB(k,l),ans=b.show&&b.mode==="q"?l.a:[];let h="";
+  for(let r=8;r>0;r--)for(let c=0;c<8;c++){const q="abcdefgh"[c]+r,p=b.sq[q],n=ans.indexOf(q);
+    h+=`<button type="button" data-k="${k}" data-q="${q}" class="${(r+c)%2?"d":""}${b.sel===q?" sel":""}${n>=0?" ans":""}"${n>=0?` data-n="${l.ordered?n+1:""}"`:""} aria-label="${q}${p?", "+(p===p.toUpperCase()?"white ":"black ")+NAME[p.toUpperCase()]:""}">${c===0?`<span class="c">${r}</span>`:""}${r===1?`<span class="c r">${"abcdefgh"[c]}</span>`:""}${p?svg(p):""}</button>`}
+  return h}
+function puzzle(k,i,compact){const l=LESSONS[i],b=getB(k,l);
+  return`<div data-pz="${k}" data-i="${i}">${pzInner(k,i,compact)}</div>`}
+function pzInner(k,i){const l=LESSONS[i],b=getB(k,l);
+  return`${l.gf&&!k.startsWith("w")?`<div class="seg" style="margin-top:0"><button class="btn" data-mode="q" aria-pressed="${b.mode==="q"}">Puzzle</button><button class="btn" data-mode="g" aria-pressed="${b.mode==="g"}">Game setup</button></div>`:""}
+  <div class="board">${boardHTML(k,l)}</div>
+  ${b.mode==="q"?`<p class="ask" style="margin-top:14px">${esc(l.q)}</p>${b.show?`<p class="why" role="status">${esc(l.why)}</p>`:""}`:`<p class="ask" style="margin-top:14px">Set up your real board like this, or play here.</p>`}
+  <div class="seg">${b.mode==="q"?`<button class="btn" data-act="show">${b.show?"Hide answer":"Show answer"}</button>`:""}<button class="btn" data-act="reset">Reset board</button></div>
+  <p class="mute">Tap a piece, then tap where it goes. The board allows any move, so she has to know the rule.</p>`}
+function lessonHTML(i){const l=LESSONS[i];
+  return`<p class="meta">Lesson ${i+1} of ${LESSONS.length}, ${esc(STAGES[l.s].name.toLowerCase())}</p><h2>${esc(l.t)}</h2><p class="goal">${esc(l.g)}</p>
+  <div class="two" style="margin-top:20px"><div>${puzzle("l"+i,i)}</div>
+  <div class="steps"><section><h3>What you need to know</h3><p>${esc(l.know)}</p></section>
+  <section class="say"><h3>Say it like this</h3><p>${esc(l.say)}</p></section>
+  <section><h3>Play this</h3><p>${esc(l.play)}</p></section>
+  <div class="fit"><section><h3>Too hard?</h3><p>${esc(l.easy)}</p></section><section><h3>Too easy?</h3><p>${esc(l.hard)}</p></section></div>
+  <section><h3>Watch for</h3><p>${esc(l.watch)}</p></section></div></div>`}
+function formHTML(i){return`<div class="band"><div class="in"><h3 style="font-size:28px">How did it go?</h3>
+  <div class="form"><div class="pick" role="group" aria-label="Result">${[["got","Got it"],["almost","Almost"],["not","Not yet"]].map(([v,t])=>`<button type="button" data-r="${v}" aria-pressed="${draft.r===v}">${t}</button>`).join("")}</div>
+  <p class="mute">Got it means she did it without your help. Anything else and this lesson comes up again next time.</p>
+  <label>Note for next time<textarea id="note" rows="2" placeholder="What she said, what tripped her up">${esc(draft.note)}</textarea></label>
+  ${dateRow()}<div><button class="btn go" data-act="save" data-i="${i}">Save lesson</button></div></div></div></div>`}
+const dateRow=()=>`<div class="pair"><label>Date<input type="date" id="date" max="${today()}" value="${esc(draft.date||today())}"></label><label>Where<select id="place"><option value="home"${draft.place==="home"?" selected":""}>With you</option><option value="class"${draft.place==="class"?" selected":""}>Chess class</option></select></label></div>`;
+
+function todayView(s){
+  if(!events.length)return`<div class="band hero"><div class="in">${installed()?"":`<p class="done"><b>Add this to your Home Screen before you start.</b> On iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Install or Add to Home screen. Then open it from the icon. The app keeps its own log, so lessons saved in the browser may not show up there.</p>`}<h2>Where should we start?</h2><p class="goal">She already goes to class, so skip what she knows. Try these with her on a real board and start at the first one she can't do yet.</p>
+   <div class="start">${STAGES.map((g,k)=>`<div>${svg(g.piece)}<p><b>${esc(g.name)}</b><br>${esc(g.ask)}</p><button class="btn${k?"":" go"}" data-start="${LESSONS.findIndex(l=>l.s===k)}" aria-label="Start at ${esc(g.name)}">Start here</button></div>`).join("")}</div>
+   <p class="mute" style="margin-top:16px">Not sure? Pick the earlier one. Easy wins are good for the first week.</p></div></div>`+tips();
+  const n=nextOf(s),w=warmOf(s),done=events.filter(e=>e.kind==="lesson"&&e.date===today());let h='<div class="band hero"><div class="in">';
+  if(done.length)h+=`<p class="done">Done for today: ${done.map(e=>esc(LESSONS[e.lesson]?.t)).join(", ")}. Below is what comes next.</p>`;
+  if(w>=0)h+=`<details class="warm" id="warm"${warmOpen?" open":""}><summary>Warm-up, 2 minutes: ${esc(LESSONS[w].t)}</summary><div class="wb">${puzzle("w"+w,w)}<div class="seg"><button class="btn go" data-warm="yes" data-i="${w}">Still knows it</button><button class="btn" data-warm="no" data-i="${w}">Forgot</button></div></div></details>`;
+  if(n<0)return h+`<h2>She finished the plan</h2><p class="goal">Keep going with one warm-up and one whole game each time. Warm-ups will still come back here, and every lesson stays in the plan.</p></div></div>`;
+  const redo=s[n].st&&s[n].st!=="got";
+  if(redo){const last=[...events].filter(e=>e.kind==="lesson"&&e.lesson===n&&e.note).sort((a,b)=>b.ts-a.ts)[0];h+=`<p class="done">Same lesson again, and that's fine. Start with the "Too hard?" version.${last?` Last time: ${esc(last.note)}`:""}</p>`}
+  return h+lessonHTML(n)+"</div></div>"+formHTML(n)}
+const TIPS=[["Stop at ten minutes","Two for the warm-up, two to teach, two for the puzzle, four to play. Stop while she still wants more."],
+ ["Use a real board","Set up the position from here on your own set. Holding the pieces is half the fun at five."],
+ ["Ask before you tell","\"What can that rook do?\" works better than showing her. Count to ten before you help."],
+ ["Never lose on purpose","Give her extra pieces, or play without your queen. Then every win is really hers."],
+ ["Praise the looking","\"You checked if it was safe!\" sticks longer than \"You're so smart.\""],
+ ["Ask her teacher","Once a week, ask what they covered and add it in the log. If class is ahead, mark those lessons as got it."]];
+const tips=()=>`<div class="band"><div class="in"><h3 style="font-size:28px">How to teach her</h3><div class="rules">${TIPS.map(t=>`<div><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join("")}</div></div></div>`;
+const TAG={got:"Got it",almost:"Almost",not:"Not yet"};
+function planView(s){const n=nextOf(s),g=s.filter(x=>x.st==="got").length;
+  return`<div class="band hero"><div class="in"><h2>${g} of ${LESSONS.length} lessons learned</h2><p class="goal">Three short lessons a week gets through the plan in about ten weeks if everything sticks the first time. It won't, so allow longer. Finish a stage and its piece lights up at the top.</p></div></div>
+  <div class="band"><div class="in">${STAGES.map((t,k)=>`<section class="stage"><div>${svg(t.piece)}<h3 style="font-size:26px">${esc(t.name)}</h3></div>${LESSONS.map((l,i)=>l.s!==k?"":`<a class="row" href="#lesson-${i+1}"><span><b>${i+1}. ${esc(l.t)}</b><span class="mute">${esc(l.g)}</span></span>${s[i].st?`<span class="tag ${s[i].st}">${TAG[s[i].st]}</span>`:i===n&&events.length?'<span class="tag next">Next</span>':""}</a>`).join("")}</section>`).join("")}</div></div>`+tips()}
+function logView(){const wk=plus(today(),-((new Date().getDay()+6)%7)),days=new Set(events.filter(e=>e.date>=wk&&e.kind!=="start").map(e=>e.date)).size;
+  const list=[...events].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.ts-a.ts);
+  const R={got:"got it",almost:"almost",not:"not yet",yes:"still knows it",no:"forgot"};
+  return`<div class="band hero"><div class="in"><h2>${days} chess ${days===1?"day":"days"} this week</h2><p class="goal">Three is a good week. Class counts.</p></div></div>
+  <div class="band"><div class="in"><h3 style="font-size:28px">Add a class or a game</h3><div class="form"><label>What did she do?<textarea id="note" rows="2" placeholder="Learned castling, won one game">${esc(draft.note)}</textarea></label>
+  <label>Mark a lesson as learned (optional)<select id="lesson"><option value="">None</option>${LESSONS.map((l,i)=>`<option value="${i}"${draft.lesson===String(i)?" selected":""}>${i+1}. ${esc(l.t)}</option>`).join("")}</select></label>${dateRow()}<div><button class="btn go" data-act="addnote">Add to log</button></div></div>
+  <h3 style="font-size:28px;margin-top:36px">History</h3>${list.length?list.map(e=>{const l=LESSONS[e.lesson];
+    const what=e.kind==="start"?`Started at lesson ${e.lesson+1}`:e.kind==="note"?(e.place==="class"?"Chess class":"Chess at home"):`${e.kind==="warm"?"Warm-up: ":""}${l?.t}, ${R[e.result]||""}`;
+    return`<div class="item"><div><b>${esc(what)}</b><p class="mute">${esc(nice(e.date))}${e.kind==="lesson"&&e.place==="class"?", in class":""}</p>${e.note?`<p>${esc(e.note)}</p>`:""}</div><button data-del="${esc(e.id)}" aria-label="Delete ${esc(what)}">Delete</button></div>`}).join(""):`<p class="goal">Nothing yet. Your first saved lesson shows up here.</p>`}
+  <h3 style="font-size:28px;margin-top:36px">On this device</h3><p class="goal">${offline?"Ready to use offline. ":""}Your log is stored only here, so save a backup now and then, and before you change phones.</p>
+  <div class="form"><label>Child's name<input id="kid" maxlength="30" autocomplete="off" value="${esc(kid)}" placeholder="Shown at the top of the app"></label>
+  <div class="seg"><button class="btn" data-act="backup">Save a backup</button><button class="btn" data-act="restore">Restore a backup</button></div><input type="file" id="file" accept=".json,application/json" hidden></div></div></div>`}
+
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let warmOpen=false,offline=false;
+function render(){
+  if(!ready&&view!=="plan"&&!view.startsWith("lesson-"))return;
+  const s=derive(),m=view.match(/^lesson-(\d+)$/),i=m?+m[1]-1:-1;
+  main.innerHTML=LESSONS[i]?`<div class="band hero"><div class="in"><p style="margin-bottom:12px"><a href="#plan" style="color:var(--acc);font-weight:700">Back to the plan</a></p>${lessonHTML(i)}</div></div>`+formHTML(i):view==="plan"?planView(s):view==="log"?logView():todayView(s);
+  document.querySelectorAll("nav a").forEach(a=>{const on=a.hash==="#"+view||(m&&a.hash==="#plan");on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+  const won=STAGES.map((g,k)=>s.every((x,j)=>LESSONS[j].s!==k||x.st==="got"));
+  $("#won").innerHTML=STAGES.map((g,k)=>`<span class="${won[k]?"":"no"}">${svg(g.piece)}</span>`).join("");
+  $("#won").setAttribute("aria-label",won.filter(Boolean).length+" of 6 pieces won")}
+function go(){const h=location.hash.slice(1)||"today";if(h!==view){view=h;Object.assign(draft,{r:"",note:"",date:"",place:h==="log"?"class":"home",lesson:""});render();scrollTo(0,0)}else render()}
+
+// ---- saving
+const warn=t=>{$("#warn").textContent=t;$("#warn").hidden=!t};
+let tt;function toast(t,undo){const e=$("#toast");e.textContent=t;if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{undo();e.hidden=true};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,7000)}
+const KEY="little-chess:";
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(_){return d}};
+const store=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(_){return false}};
+const okEvent=e=>e&&typeof e.id==="string"&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&Number.isFinite(e.ts)&&(e.kind==="note"||(["start","lesson","warm"].includes(e.kind)&&Number.isInteger(e.lesson)&&!!LESSONS[e.lesson]));
+function keep(list){if(!store("log",list)){warn("That didn't save. This browser is blocking storage, or it's full.");return false}events=list;warn("");return true}
+async function put(e){return events.some(x=>x.id===e.id)||keep([...events,e])}
+async function del(id){const e=events.find(x=>x.id===id);if(e&&keep(events.filter(x=>x.id!==id))){render();return e}}
+let kid=load("name","");
+const showName=()=>{const n=String(kid).trim();$("#title").textContent=document.title=n?n+(/s$/i.test(n)?"'":"'s")+" chess lessons":"Chess lessons"};
+async function backup(){
+  const f=new File([JSON.stringify({app:"little-chess",version:1,name:kid,log:events},null,1)],"chess-lessons-backup-"+today()+".json",{type:"application/json"});
+  if(navigator.canShare?.({files:[f]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+async function restore(f){
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.log))throw 0;
+    const good=d.log.filter(okEvent),have=new Set(events.map(e=>e.id)),fresh=good.filter(e=>!have.has(e.id));
+    if(!keep([...events,...fresh]))return;if(!kid&&typeof d.name==="string"){kid=d.name.slice(0,30);store("name",kid);showName()}
+    render();toast(fresh.length+" added from the backup.")}
+  catch(_){toast("That file isn't a chess lessons backup.")}}
+const mk=o=>({id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),date:today(),kind:"lesson",lesson:-1,result:"",place:"home",note:"",...o});
+async function add(o,msg){const e=mk(o);if(await put(e)){Object.assign(draft,{r:"",note:"",date:"",lesson:""});store("draft",null);render();toast(msg,()=>del(e.id));return true}}
+
+// ---- input
+main.addEventListener("click",async ev=>{const t=ev.target.closest("button");if(!t)return;const d=t.dataset,pz=t.closest("[data-pz]");
+  if(pz){const k=pz.dataset.pz,i=+pz.dataset.i,l=LESSONS[i],b=getB(k,l);let foc;
+    if(d.q){foc=`[data-q="${d.q}"]`;if(b.sel){if(b.sel!==d.q){b.sq[d.q]=b.sq[b.sel];delete b.sq[b.sel]}b.sel=""}else if(b.sq[d.q])b.sel=d.q}
+    else if(d.mode){b.mode=d.mode;b.sq=parse(d.mode==="q"?l.f:l.gf);b.sel="";b.show=false;foc=`[data-mode="${d.mode}"]`}
+    else if(d.act==="show"){b.show=!b.show;if(b.show){b.sq=parse(l.f);b.sel=""}foc='[data-act="show"]'}
+    else if(d.act==="reset"){b.sq=parse(b.mode==="q"?l.f:l.gf);b.sel="";b.show=false;foc='[data-act="reset"]'}
+    if(d.q){pz.querySelector(".board").innerHTML=boardHTML(k,l)}else pz.innerHTML=pzInner(k,i);
+    if(foc)pz.querySelector(foc)?.focus({preventScroll:true});return}
+  if(d.start)return void(await add({kind:"start",lesson:+d.start},"Starting at lesson "+(+d.start+1)+".")&&scrollTo(0,0));
+  if(d.warm){const i=+d.i;delete boards["w"+i];if(await add({kind:"warm",lesson:i,result:d.warm},d.warm==="yes"?"Warm-up saved.":"It will come back in two days."))warmOpen=false;return}
+  if(d.r){draft.r=d.r;t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===t));stash();return}
+  if(d.del){const e=await del(d.del);if(e)toast("Deleted.",async()=>{await put(e);render()});return}
+  if(d.act==="backup")return backup();if(d.act==="restore")return $("#file").click();
+  if(d.act==="save"){if(!draft.r)return toast("Pick how it went first.");
+    const r=draft.r;if(await add({lesson:+d.i,result:r,note:draft.note.trim(),date:draft.date||today(),place:draft.place},r==="got"?"Saved. It returns as a warm-up in a few days.":"Saved. We'll do this one again."))scrollTo(0,0);return}
+  if(d.act==="addnote"){const n=draft.note.trim(),L=draft.lesson;if(!n&&!L)return toast("Write a note or pick a lesson first.");
+    await add({kind:L?"lesson":"note",lesson:L?+L:-1,result:L?"got":"",note:n,date:draft.date||today(),place:draft.place},"Added to the log.")}});
+const stash=()=>store("draft",{view,day:today(),draft});
+main.addEventListener("input",e=>{const t=e.target;if(t.id in draft){draft[t.id]=t.value;stash()}else if(t.id==="kid"){kid=t.value;store("name",kid);showName()}});
+main.addEventListener("change",e=>{if(e.target.id==="file"&&e.target.files[0])restore(e.target.files[0])});
+main.addEventListener("toggle",e=>{if(e.target.id==="warm")warmOpen=e.target.open},true);
+addEventListener("hashchange",go);
+
+// ---- boot
+view=location.hash.slice(1)||"today";draft.place=view==="log"?"class":"home";
+{const d=load("draft",null);if(d?.view===view&&d.day===today())Object.assign(draft,d.draft)}
+{const l=load("log",[]);events=Array.isArray(l)?l.filter(okEvent):[]}
+ready=true;showName();render();
+if(!store("test",1))warn("This browser is blocking storage, so nothing will be saved. Turn off private browsing and reopen.");
+addEventListener("storage",e=>{if(e.key===KEY+"log"){events=load("log",[]).filter(okEvent);if(!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName))render()}});
+// The day can change while the app sits in the background.
+let seen=today();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&seen!==today()){seen=today();render()}});
+navigator.storage?.persist?.().catch(()=>{});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>{offline=true;if(view==="log"&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName))render()})}
+}
+</script>
+</body></html>
